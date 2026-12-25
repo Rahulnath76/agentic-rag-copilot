@@ -1,0 +1,17 @@
+langgraph
+langchain
+langchain-core
+langchain-groq
+langchain-pinecone
+langchain-community
+langchain-text-splitters
+langchain-tavily
+pinecone
+python-dotenv
+pypdf
+python-docx
+fastapi
+python-multipart
+pydantic-settings
+uvicorn
+jinja2

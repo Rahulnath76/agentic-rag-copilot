@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>{{ app_name }}</h1>
+          <span class="brand-tag">Agentic Knowledge Copilot</span>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <h2>Knowledge Base Upload</h2>
+        </div>
+
+        <form id="ingest-form">
+          <label for="admin-key">Admin Key</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="admin-key"
+              placeholder="Enter admin key"
+              required
+            />
+            <button type="button" id="toggle-key" class="icon-btn" title="Show/hide key" aria-label="Toggle admin key visibility">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <label for="doc-file">Document</label>
+          <div id="dropzone" class="dropzone">
+            <input
+              type="file"
+              id="doc-file"
+              accept=".pdf,.txt,.md,.docx"
+              required
+            />
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span id="file-label">Drop file or click to browse</span>
+            <small>PDF, TXT, MD, DOCX</small>
+          </div>
+
+          <button type="submit" id="ingest-btn" class="btn-primary">
+            <span>Upload &amp; Index</span>
+          </button>
+        </form>
+        <div id="ingest-status" class="status" hidden></div>
+      </section>
+
+      <section class="panel docs-panel">
+        <div class="panel-header between">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+            <h2>Indexed Documents</h2>
+          </div>
+          <button type="button" id="clear-kb-btn" class="btn-danger-ghost" title="Clear all vectors from Pinecone KB">Clear KB</button>
+        </div>
+        <ul id="docs-list" class="docs-list">
+          <li class="docs-empty">No documents uploaded yet.</li>
+        </ul>
+      </section>
+
+      <section class="panel pipeline-card">
+        <div class="panel-header">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <h2>How It Works</h2>
+        </div>
+        <ol class="pipeline-steps">
+          <li>Routes query (KB vs Direct)</li>
+          <li>Searches Pinecone private KB</li>
+          <li>Grades evidence quality</li>
+          <li>Falls back to Tavily web search</li>
+        </ol>
+      </section>
+    </aside>
+
+    <main class="chat-container">
+      <header class="chat-header">
+        <div class="header-left">
+          <button type="button" id="sidebar-toggle" class="btn-ghost btn-icon-only" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+          <span class="header-title">Assistant</span>
+          <span id="health-badge" class="badge badge-muted">Checking...</span>
+        </div>
+        <button type="button" id="clear-btn" class="btn-ghost" title="Clear conversation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+          <span>Clear</span>
+        </button>
+      </header>
+
+      <div id="messages" class="messages">
+        <div id="welcome" class="welcome">
+          <div class="welcome-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h2>How can I help you today?</h2>
+          <p>I search your private knowledge base first, grade the evidence, and fall back to web search when needed.</p>
+          <div class="prompt-grid">
+            <button type="button" class="prompt-card" data-q="Summarize the uploaded document">
+              <strong>Summary</strong>
+              <span>Summarize the uploaded document</span>
+            </button>
+            <button type="button" class="prompt-card" data-q="What are the key requirements?">
+              <strong>Requirements</strong>
+              <span>What are the key requirements?</span>
+            </button>
+            <button type="button" class="prompt-card" data-q="What is Tavily Search and why is it useful for AI agents?">
+              <strong>Web Search</strong>
+              <span>Why is Tavily useful for AI agents?</span>
+            </button>
+            <button type="button" class="prompt-card" data-q="Hello, how are you?">
+              <strong>Direct Chat</strong>
+              <span>Hello, how are you?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-dock">
+        <form id="chat-form" class="chat-input">
+          <input
+            type="text"
+            id="question-input"
+            placeholder="Ask anything about your knowledge base..."
+            autocomplete="off"
+            minlength="2"
+            required
+          />
+          <button type="submit" id="send-btn" class="btn-send" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </form>
+        <div class="input-hint">Powered by LangGraph, Groq, Pinecone &amp; Tavily</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
